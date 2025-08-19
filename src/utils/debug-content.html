@@ -1,0 +1,1038 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Guest Report - dsfsdf</title>
+      <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+        
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          line-height: 1.6;
+          color: #1a202c;
+          background: #ffffff;
+          font-size: 12px;
+        }
+        
+        .page-container {
+          max-width: 100%;
+          margin: 0 auto;
+          padding: 0px 30px;
+          background: white;
+        }
+        
+        /* Header Section */
+        .header {
+          text-align: center;
+          margin-bottom: 25px;
+          padding-bottom: 15px;
+          border-bottom: 2px solid #3182ce;
+        }
+        
+        .header h1 {
+          font-size: 24px;
+          font-weight: 700;
+          color: #1a202c;
+          margin-bottom: 6px;
+          letter-spacing: -0.5px;
+        }
+        
+        .header .subtitle {
+          font-size: 14px;
+          color: #4a5568;
+          margin-bottom: 4px;
+          font-weight: 500;
+        }
+        
+        .header .meta {
+          font-size: 11px;
+          color: #718096;
+          margin-bottom: 2px;
+        }
+        
+        .header .event-info {
+          display: flex;
+          justify-content: center;
+          gap: 25px;
+          margin-top: 10px;
+          flex-wrap: wrap;
+        }
+        
+        .header .event-info span {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 11px;
+          color: #4a5568;
+          background: #f7fafc;
+          padding: 4px 8px;
+          border-radius: 6px;
+          border: 1px solid #e2e8f0;
+        }
+        
+        /* Analytics Section */
+        .analytics-section {
+          margin-bottom: 25px;
+        }
+        
+        .analytics-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: #1a202c;
+          margin-bottom: 12px;
+          text-align: center;
+        }
+        
+        .analytics-grid {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 10px;
+          margin-bottom: 20px;
+        }
+        
+        .analytics-card {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 14px 10px;
+          border-radius: 8px;
+          text-align: center;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          min-height: 70px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+        
+        .analytics-card.confirmed {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .analytics-card.pending {
+          background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .analytics-card.declined {
+          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .analytics-card.expected {
+          background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        
+        .analytics-number {
+          font-size: 28px;
+          font-weight: 700;
+          margin-bottom: 6px;
+          line-height: 1;
+        }
+        
+        .analytics-label {
+          font-size: 12px;
+          opacity: 0.9;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          font-weight: 500;
+        }
+        
+        /* Table Section */
+        .table-section {
+          margin-top: 30px;
+        }
+        
+        .table-header {
+          background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+          color: white;
+          padding: 16px 20px;
+          border-radius: 8px 8px 0 0;
+        }
+        
+        .table-header h2 {
+          font-size: 16px;
+          font-weight: 600;
+          margin-bottom: 3px;
+        }
+        
+        .table-header p {
+          font-size: 11px;
+          opacity: 0.8;
+        }
+        
+        .table-container {
+          border-radius: 8px;
+          overflow: hidden;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          margin-bottom: 25px;
+        }
+        
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          background: white;
+          font-size: 10px;
+        }
+        
+        th {
+          background: #f7fafc;
+          color: #2d3748;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          font-size: 9px;
+          padding: 12px 8px;
+          text-align: left;
+          border-bottom: 2px solid #e2e8f0;
+          white-space: nowrap;
+        }
+        
+        td {
+          padding: 10px 8px;
+          border-bottom: 1px solid #f1f5f9;
+          font-size: 10px;
+          color: #2d3748;
+          vertical-align: top;
+        }
+        
+        tr:hover {
+          background: #f8fafc;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+          padding: 3px 6px;
+          border-radius: 8px;
+          font-size: 8px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.3px;
+          display: inline-block;
+          min-width: 50px;
+          text-align: center;
+        }
+        
+        .status-confirmed {
+          background: #dcfce7;
+          color: #166534;
+        }
+        
+        .status-pending {
+          background: #fef3c7;
+          color: #92400e;
+        }
+        
+        .status-declined {
+          background: #fee2e2;
+          color: #991b1b;
+        }
+        
+        /* Guest Information */
+        .guest-name {
+          font-weight: 600;
+          color: #1a202c;
+          font-size: 11px;
+          margin-bottom: 1px;
+          line-height: 1.2;
+        }
+        
+        .translated-name {
+          font-size: 9px;
+          color: #718096;
+          font-style: italic;
+          margin-top: 1px;
+          display: block;
+          line-height: 1.1;
+        }
+        
+        .contact-info {
+          font-size: 9px;
+          color: #4a5568;
+          margin-top: 1px;
+          line-height: 1.1;
+        }
+        
+        .numbers {
+          font-weight: 600;
+          color: #059669;
+          font-size: 11px;
+          text-align: center;
+        }
+        
+        .custom-column {
+          background: #f7fafc;
+          color: #2d3748;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          font-size: 9px;
+          padding: 12px 8px;
+          text-align: left;
+          border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .custom-cell {
+          padding: 10px 8px;
+          border-bottom: 1px solid #f1f5f9;
+          font-size: 9px;
+          color: #2d3748;
+          vertical-align: top;
+        }
+        
+        /* Footer */
+        .footer {
+          margin-top: 30px;
+          text-align: center;
+          padding: 15px;
+          border-top: 1px solid #e2e8f0;
+          color: #718096;
+          font-size: 10px;
+        }
+        
+        .footer p {
+          margin-bottom: 3px;
+        }
+        
+        /* Page Break Optimization */
+        .page-break {
+          page-break-before: always;
+        }
+        
+        /* Responsive adjustments for PDF */
+        @media print {
+          body {
+            font-size: 11px;
+          }
+          
+          .page-container {
+            padding: 15px 20px;
+          }
+          
+          .header h1 {
+            font-size: 24px;
+          }
+          
+          .analytics-grid {
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+          }
+          
+          .analytics-card {
+            padding: 14px 10px;
+            min-height: 70px;
+          }
+          
+          .analytics-number {
+            font-size: 22px;
+          }
+          
+          .analytics-label {
+            font-size: 9px;
+          }
+          
+          table {
+            font-size: 10px;
+          }
+          
+          th, td {
+            padding: 10px 8px;
+            font-size: 10px;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="page-container">
+        <!-- Header -->
+        <div class="header">
+          <h1>dsfsdf</h1>
+          <div class="subtitle">cxvbvb</div>
+          <div class="meta">Report Generated: August 13, 2025 at 01:25 PM</div>
+          <div class="event-info">
+            <span>📍 sdfsdf</span>
+            <span>📅 Aug 12, 2025</span>
+            <span>🏷️ meeting</span>
+            <span>👥 34 Guests</span>
+          </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="analytics-section">
+          <div class="analytics-title">Event Summary & Analytics</div>
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <div class="analytics-number">34</div>
+              <div class="analytics-label">Total Guests</div>
+            </div>
+            <div class="analytics-card confirmed">
+              <div class="analytics-number">4</div>
+              <div class="analytics-label">Confirmed</div>
+            </div>
+            <div class="analytics-card pending">
+              <div class="analytics-number">30</div>
+              <div class="analytics-label">Pending</div>
+            </div>
+            <div class="analytics-card declined">
+              <div class="analytics-number">0</div>
+              <div class="analytics-label">Declined</div>
+            </div>
+            <div class="analytics-card expected">
+              <div class="analytics-number">4</div>
+              <div class="analytics-label">Expected Members</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guest Table Section -->
+        <div class="table-section">
+          <div class="table-container">
+            <div class="table-header">
+              <h2>Guest List & Details</h2>
+              <p>34 guests registered for this event</p>
+            </div>
+            
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 35px;">#</th>
+                  <th style="width: 200px;">Guest Name</th>
+                  <th style="width: 100px;">Phone</th>
+                  <th style="width: 180px;">Email</th>
+                  <th style="width: 70px;">Expected</th>
+                  <th style="width: 70px;">Family</th>
+                  <th style="width: 90px;">Status</th>
+                  <th class="custom-column">note</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+                  <tr>
+                    <td class="numbers">1</td>
+                    <td>
+                      <div class="guest-name">Derik Stenerson</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-425-936-7329</td>
+                    <td class="contact-info">deriks@Microsoft.com</td>
+                    <td class="numbers">1</td>
+                    <td class="numbers">3</td>
+                    <td>
+                      <span class="status-badge status-confirmed">
+                        CONFIRMED
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">2</td>
+                    <td>
+                      <div class="guest-name">John Smith</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-650-555-1234</td>
+                    <td class="contact-info">john.smith@google.com</td>
+                    <td class="numbers">1</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-confirmed">
+                        CONFIRMED
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">3</td>
+                    <td>
+                      <div class="guest-name">Michael Williams</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-206-555-3456</td>
+                    <td class="contact-info">m.williams@amazon.com</td>
+                    <td class="numbers">1</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-confirmed">
+                        CONFIRMED
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">4</td>
+                    <td>
+                      <div class="guest-name">Robert Davis</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-408-555-5678</td>
+                    <td class="contact-info">r.davis@netflix.com</td>
+                    <td class="numbers">1</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-confirmed">
+                        CONFIRMED
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">5</td>
+                    <td>
+                      <div class="guest-name">Anik Ganguly</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-0123</td>
+                    <td class="contact-info">anik@opentech.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">5</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">6</td>
+                    <td>
+                      <div class="guest-name">David Wilson</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-408-555-7890</td>
+                    <td class="contact-info">d.wilson@linkedin.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">7</td>
+                    <td>
+                      <div class="guest-name">Lisa Anderson</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-408-555-8901</td>
+                    <td class="contact-info">l.anderson@adobe.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">8</td>
+                    <td>
+                      <div class="guest-name">Jessica Miller</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-6789</td>
+                    <td class="contact-info">j.miller@twitter.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">9</td>
+                    <td>
+                      <div class="guest-name">Sarah Johnson</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-408-555-2345</td>
+                    <td class="contact-info">sarah.j@apple.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">10</td>
+                    <td>
+                      <div class="guest-name">Emily Brown</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-650-555-4567</td>
+                    <td class="contact-info">emily.b@facebook.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">11</td>
+                    <td>
+                      <div class="guest-name">James Taylor</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-9012</td>
+                    <td class="contact-info">j.taylor@salesforce.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">12</td>
+                    <td>
+                      <div class="guest-name">Michelle Harris</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-512-555-4567</td>
+                    <td class="contact-info">m.harris@dell.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">13</td>
+                    <td>
+                      <div class="guest-name">Daniel Martin</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-914-555-5678</td>
+                    <td class="contact-info">d.martin@ibm.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">14</td>
+                    <td>
+                      <div class="guest-name">Christopher White</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-650-555-3456</td>
+                    <td class="contact-info">c.white@hp.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">15</td>
+                    <td>
+                      <div class="guest-name">William Moore</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-408-555-1234</td>
+                    <td class="contact-info">w.moore@intel.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">16</td>
+                    <td>
+                      <div class="guest-name">Jennifer Thomas</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-650-555-0123</td>
+                    <td class="contact-info">j.thomas@oracle.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">17</td>
+                    <td>
+                      <div class="guest-name">Rachel Robinson</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-858-555-9012</td>
+                    <td class="contact-info">r.robinson@qualcomm.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">18</td>
+                    <td>
+                      <div class="guest-name">Brian Clark</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-408-555-0123</td>
+                    <td class="contact-info">b.clark@amd.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">19</td>
+                    <td>
+                      <div class="guest-name">Andrew Thompson</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-650-555-6789</td>
+                    <td class="contact-info">a.thompson@vmware.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">20</td>
+                    <td>
+                      <div class="guest-name">Amanda Rodriguez</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-214-555-1234</td>
+                    <td class="contact-info">a.rodriguez@ti.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">21</td>
+                    <td>
+                      <div class="guest-name">Timothy Walker</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-408-555-4567</td>
+                    <td class="contact-info">t.walker@wd.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">22</td>
+                    <td>
+                      <div class="guest-name">Stephanie Lee</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-208-555-3456</td>
+                    <td class="contact-info">s.lee@micron.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">23</td>
+                    <td>
+                      <div class="guest-name">Gregory Allen</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-510-555-6789</td>
+                    <td class="contact-info">g.allen@lamresearch.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">24</td>
+                    <td>
+                      <div class="guest-name">Scott Hill</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-2345</td>
+                    <td class="contact-info">s.hill@autodesk.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">25</td>
+                    <td>
+                      <div class="guest-name">Sandra King</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-408-555-9012</td>
+                    <td class="contact-info">s.king@xilinx.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">26</td>
+                    <td>
+                      <div class="guest-name">Deborah Scott</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-925-555-3456</td>
+                    <td class="contact-info">d.scott@workday.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">27</td>
+                    <td>
+                      <div class="guest-name">Betty Adams</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-5678</td>
+                    <td class="contact-info">b.adams@splunk.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">28</td>
+                    <td>
+                      <div class="guest-name">Edward Nelson</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-8901</td>
+                    <td class="contact-info">e.nelson@docusign.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">29</td>
+                    <td>
+                      <div class="guest-name">Margaret Carter</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-650-555-9012</td>
+                    <td class="contact-info">m.carter@snowflake.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">30</td>
+                    <td>
+                      <div class="guest-name">Helen Perez</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-1234</td>
+                    <td class="contact-info">h.perez@twilio.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">31</td>
+                    <td>
+                      <div class="guest-name">George Roberts</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-650-555-2345</td>
+                    <td class="contact-info">g.roberts@box.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">32</td>
+                    <td>
+                      <div class="guest-name">Diana Turner</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-3456</td>
+                    <td class="contact-info">d.turner@dropbox.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">33</td>
+                    <td>
+                      <div class="guest-name">Walter Phillips</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-4567</td>
+                    <td class="contact-info">w.phillips@airbnb.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="numbers">34</td>
+                    <td>
+                      <div class="guest-name">Judith Evans</div>
+                      
+                    </td>
+                    <td class="contact-info">+1-415-555-7890</td>
+                    <td class="contact-info">j.evans@pinterest.com</td>
+                    <td class="numbers">0</td>
+                    <td class="numbers">0</td>
+                    <td>
+                      <span class="status-badge status-pending">
+                        PENDING
+                      </span>
+                    </td>
+                    <td class="custom-cell"></td>
+                  </tr>
+                
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+          <p><strong>Report generated by Invity Event Management System</strong></p>
+          <p>Language: EN | Total Records: 34 | Page 1 of 1</p>
+          <p>This report contains confidential guest information and should be handled with appropriate care.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  

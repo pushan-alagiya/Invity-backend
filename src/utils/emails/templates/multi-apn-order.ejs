@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style type="text/css">
+        body {
+            background-color: #f4f4f4;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            margin: 20px auto;
+            max-width: 90vw;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .email-body {
+            background-color: #ffffff;
+            border: 1px solid #929292;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 8px;
+        }
+
+        .header-image {
+            width: 100%;
+            height: auto;
+        }
+
+        .content {
+            padding: 5vw 3vw;
+            color: #343434;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .left-content,
+        .right-content {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 0;
+        }
+
+        .left-content {
+            padding-right: 0;
+            margin-bottom: 20px;
+        }
+
+        .right-content {
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .right-content img {
+            max-width: 80%;
+            height: auto;
+        }
+
+        .order-details {
+            margin-top: 20px;
+        }
+
+        .order-details ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .order-details ul li {
+            margin-bottom: 5px;
+        }
+
+        .notice-box {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+
+        .footer {
+            background-color: #323232;
+            color: #c9c9c9;
+            text-align: center;
+            padding: 20px 3vw;
+            font-size: 4vw;
+        }
+
+        @media (min-width: 768px) {
+            .left-content {
+                width: 50%;
+                border-right: 1px solid #c8c8c8;
+                padding-right: 3vw;
+                margin-bottom: 0;
+            }
+
+            .right-content {
+                width: 50%;
+                padding-left: 3vw;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                justify-content: center;
+                margin-top: -20px;
+            }
+
+            .footer {
+                font-size: 1.5vw;
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <table class="email-body" cellspacing="0" cellpadding="0" align="center">
+            <tr>
+                <td class="content">
+                    <div class="left-content">
+                        <p>Hello <%= username %>,</p>
+                        <p><strong>Your reports are ready!</strong></p>
+                        <p>The reports for your property have been generated and are now available as attachments in this email.</p>
+
+                        <div class="order-details">
+                            <ul>
+                                <% reports.forEach(report => { %>
+                                <li><b>Report Name:</b> <%= report.name %></li>
+                                <li><b>Order ID:</b> <%= report.order_number %></li>
+
+                                <li><b>Property Address:</b> <%= report.property_address %></li>
+                                <br />
+                                <% }) %>
+                            </ul>
+                        </div>
+
+                        <!-- invoice link -->
+                        <p><strong>Report Invoice:</strong>
+                            <a href="<%= invoice_link %>">Click here to view your invoice</a>
+                        </p>
+
+                        <div class="notice-box">
+                            <p>If you have any questions about your reports or experience any issues accessing them, please contact our customer service team.</p>
+                        </div>
+                    </div>
+                    <div class="right-content">
+                        <img src="<%= channel?.logo %>" alt="Reports Ready" />
+                    </div>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="footer">
+                    <p>&copy; <%= new Date().getFullYear() %> <%= channel.name %>. All rights reserved.</p>
+                    <p>Email us at <%= channel.email %> | Call us at <%= channel.phone %></p>
+                    <p><a href="<%= channel.domain %>" style="color:#c9c9c9;">Visit our website</a></p>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>

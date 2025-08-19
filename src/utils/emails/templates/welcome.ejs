@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style type="text/css">
+        body {
+            background-color: #dcdcdc;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            margin: 20px auto;
+            max-width: 90vw;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .email-body {
+            background-color: #fff;
+            border: 1px solid #929292;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .header-image {
+            width: 100%;
+            height: auto;
+        }
+
+        .content {
+            padding-top: 5vw;
+            padding-inline: 3vw;
+            color: #343434;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .bottom-text {
+            margin: 3vw;
+            color: #343434;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .left-content,
+        .right-content {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 0;
+        }
+
+        .left-content {
+            border-right: none;
+            padding-right: 0;
+            margin-bottom: 20px;
+        }
+
+        .right-content {
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .right-content img {
+            max-width: 80%;
+            height: auto;
+        }
+
+        .footer {
+            background-color: #323232;
+            color: #c9c9c9;
+            text-align: center;
+            padding: 20px 3vw;
+            font-size: 4vw;
+        }
+
+        @media (min-width: 768px) {
+            .left-content {
+                width: 50%;
+                border-right: 1px solid #c8c8c8;
+                padding-right: 3vw;
+                margin-bottom: 0;
+            }
+
+            .right-content {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex-direction: row-reverse;
+                width: 50%;
+                padding-left: 3vw;
+            }
+
+            .footer {
+                font-size: 1.5vw;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <table class="email-body" cellspacing="0" cellpadding="0" align="center">
+            <tr>
+                <td class="content">
+                    <div class="left-content">
+                        <p>Hello <%= name %>,</p>
+                        <p><strong>We're so excited you're here!</strong></p>
+
+                        <p>
+                            Thank you for creating an account with <%= channel_partner %>,
+                            and we've got everything you'll need to order your NHD report(s)
+                            in a matter of minutes.
+                        </p>
+                        <p>
+                            <strong>Verify your email address to get started:</strong>
+                        </p>
+                        <a href="<%= verifyUrl %>" style="
+                  display: inline-block;
+                  padding: 10px 20px;
+                  background-color: #007bff;
+                  color: #fff;
+                  text-decoration: none;
+                ">Verify Email</a>
+                        <br /><br />
+                        <p>
+                            Thank you for choosing <%= channel_partner %>. If you have any
+                            further questions, please feel free to contact our customer
+                            service.
+                        </p>
+                        <br /><br />
+                    </div>
+                    <div class="right-content">
+                        <img src="<%= root_url %>" alt="Welcome Image" />
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="bottom-text">
+                    <div>
+                        <div><%= channel_partner %> Team</div>
+                        <div>Phone: <%= channel_phone %></div>
+                        <div><a href="https://staging.digi-fama.com/">Visit our website</a></div>
+                        <div>Email: <%= support_email %></div>
+                        <div>Website: <%= channel_domain %></div>
+                    </div>
+                    <div>
+                        <div>Address: <%= channel_partner %></div>
+                        <div>City: <%= channel_city %></div>
+                        <div>State: <%= channel_state %></div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="footer">
+                    <p>
+                        <%= channel_partner %>. Copyright &copy; <%= new
+              Date().getFullYear() %> All rights reserved.
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>
