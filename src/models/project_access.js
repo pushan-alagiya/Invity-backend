@@ -52,7 +52,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: 1, // READ level by default
         validate: {
           min: 1,
-          max: 10,
+          max: 7,
         },
       },
       granted_by: {

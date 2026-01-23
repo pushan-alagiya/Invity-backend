@@ -1,7 +1,7 @@
 "use strict";
 
 module.exports = {
-  async up(queryInterface, Sequelize) {
+  up: async (queryInterface, Sequelize) => {
     await queryInterface.createTable("project_access", {
       id: {
         type: Sequelize.INTEGER,
@@ -33,10 +33,6 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: false,
         defaultValue: 1,
-        validate: {
-          min: 1,
-          max: 10,
-        },
       },
       granted_by: {
         type: Sequelize.INTEGER,
@@ -81,7 +77,7 @@ module.exports = {
     });
   },
 
-  async down(queryInterface, Sequelize) {
+  down: async (queryInterface, Sequelize) => {
     await queryInterface.dropTable("project_access");
   },
 };

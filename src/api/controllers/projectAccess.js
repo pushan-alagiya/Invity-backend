@@ -1,6 +1,6 @@
 "use strict";
 
-const { User, Project } = require("../../models");
+const { User, Project, ProjectAccess, AccessLink } = require("../../models");
 const { APIError } = require("../../helpers/apiError");
 const { ErrorHandler } = require("../../helpers/errorHandler");
 const {
@@ -11,12 +11,6 @@ const {
   FORBIDDEN,
 } = require("../../helpers/constants");
 const crypto = require("crypto");
-
-// Temporary in-memory storage for project access (will be replaced with database)
-const projectAccessStore = new Map();
-
-// Temporary in-memory storage for access links (will be replaced with database)
-const accessLinksStore = new Map();
 
 /**
  * Generate access link for a project
@@ -60,20 +54,17 @@ exports.generateAccessLink = async (req, res, next) => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
-    // Store access link in memory
+    // Store access link in database
     const linkId = crypto.randomUUID();
-    const accessLink = {
+    const accessLink = await AccessLink.create({
       id: linkId,
       project_id: project_id,
       permission_level: permission_level,
       created_by: createdBy,
-      created_at: new Date(),
       expires_at: expiresAt,
       is_active: true,
       access_code: accessCode,
-    };
-
-    accessLinksStore.set(linkId, accessLink);
+    });
 
     // TODO: Send email notification if send_email is true and user_email is provided
     if (send_email && user_email) {
@@ -85,10 +76,10 @@ exports.generateAccessLink = async (req, res, next) => {
       success: true,
       message: "Access link generated successfully",
       data: {
-        id: linkId,
-        access_code: accessCode,
-        permission_level: permission_level,
-        expires_at: expiresAt,
+        id: accessLink.id,
+        access_code: accessLink.access_code,
+        permission_level: accessLink.permission_level,
+        expires_at: accessLink.expires_at,
         project_name: project.name,
       },
       code: CREATED,
@@ -123,27 +114,29 @@ exports.getAccessLinks = async (req, res, next) => {
       return ErrorHandler(ApiError, req, res, next);
     }
 
-    // Get all access links for this project
-    const projectLinks = [];
-    for (const [linkId, link] of accessLinksStore.entries()) {
-      if (link.project_id == projectId) {
-        projectLinks.push({
-          id: linkId,
-          project_id: link.project_id,
-          permission_level: link.permission_level,
-          created_by: link.created_by,
-          created_at: link.created_at,
-          expires_at: link.expires_at,
-          is_active: link.is_active,
-          access_code: link.access_code,
-        });
-      }
-    }
+    // Get all access links for this project from database
+    const projectLinks = await AccessLink.findAll({
+      where: { project_id: projectId },
+      order: [["created_at", "DESC"]],
+      raw: false, // Keep as Sequelize instances to access all properties
+    });
+
+    // Map to plain objects with proper date formatting
+    const formattedLinks = projectLinks.map((link) => ({
+      id: link.id,
+      project_id: link.project_id,
+      permission_level: link.permission_level,
+      created_by: link.created_by,
+      created_at: link.created_at,
+      expires_at: link.expires_at,
+      is_active: link.is_active,
+      access_code: link.access_code,
+    }));
 
     return res.status(OK).json({
       success: true,
       message: "Access links retrieved successfully",
-      data: projectLinks,
+      data: formattedLinks,
       code: OK,
     });
   } catch (error) {
@@ -161,10 +154,10 @@ exports.revokeAccessLink = async (req, res, next) => {
 
     console.log("Revoking access link:", { linkId, revokedBy });
 
-    // Check if link exists
-    const link = accessLinksStore.get(linkId);
+    // Check if link exists in database
+    const link = await AccessLink.findByPk(linkId);
     if (!link) {
-      console.log("Link not found in store:", linkId);
+      console.log("Link not found:", linkId);
       const ApiError = new APIError("Access link not found", null, NOT_FOUND);
       return ErrorHandler(ApiError, req, res, next);
     }
@@ -193,8 +186,10 @@ exports.revokeAccessLink = async (req, res, next) => {
       return ErrorHandler(ApiError, req, res, next);
     }
 
-    // Remove link from memory
-    accessLinksStore.delete(linkId);
+    // Deactivate link in database
+    link.is_active = false;
+    link.updated_at = new Date();
+    await link.save();
     console.log("Link revoked successfully:", linkId);
 
     return res.status(OK).json({
@@ -250,27 +245,38 @@ exports.grantProjectAccess = async (req, res, next) => {
       return ErrorHandler(ApiError, req, res, next);
     }
 
-    // Store access in memory
-    const accessKey = `${project_id}-${user.id}`;
-    projectAccessStore.set(accessKey, {
-      id: crypto.randomUUID(),
-      user_id: user.id,
-      project_id: project_id,
-      permission_level: permission_level,
-      granted_by: grantedBy,
-      granted_at: new Date(),
+    // Check if access already exists
+    const [projectAccess, created] = await ProjectAccess.findOrCreate({
+      where: {
+        user_id: user.id,
+        project_id: project_id,
+      },
+      defaults: {
+        user_id: user.id,
+        project_id: project_id,
+        permission_level: permission_level,
+        granted_by: grantedBy,
+      },
     });
+
+    // If access already exists, update the permission level
+    if (!created) {
+      projectAccess.permission_level = permission_level;
+      projectAccess.granted_by = grantedBy;
+      projectAccess.updated_at = new Date();
+      await projectAccess.save();
+    }
 
     return res.status(CREATED).json({
       success: true,
       message: "Project access granted successfully",
       data: {
-        id: accessKey,
-        user_id: user.id,
-        project_id: project_id,
-        permission_level: permission_level,
-        permission_name: getPermissionName(permission_level),
-        granted_at: new Date(),
+        id: projectAccess.id,
+        user_id: projectAccess.user_id,
+        project_id: projectAccess.project_id,
+        permission_level: projectAccess.permission_level,
+        permission_name: getPermissionName(projectAccess.permission_level),
+        granted_at: projectAccess.created_at,
       },
       code: CREATED,
     });
@@ -304,9 +310,17 @@ exports.revokeProjectAccess = async (req, res, next) => {
       return ErrorHandler(ApiError, req, res, next);
     }
 
-    // Remove access from memory
-    const accessKey = `${projectId}-${userId}`;
-    projectAccessStore.delete(accessKey);
+    // Remove access from database
+    const projectAccess = await ProjectAccess.findOne({
+      where: {
+        user_id: userId,
+        project_id: projectId,
+      },
+    });
+
+    if (projectAccess) {
+      await projectAccess.destroy();
+    }
 
     return res.status(OK).json({
       success: true,
@@ -353,24 +367,36 @@ exports.updateProjectAccess = async (req, res, next) => {
       return ErrorHandler(ApiError, req, res, next);
     }
 
-    // Update access in memory
-    const accessKey = `${project_id}-${user_id}`;
-    const existingAccess = projectAccessStore.get(accessKey);
+    // Update access in database
+    const projectAccess = await ProjectAccess.findOne({
+      where: {
+        user_id: user_id,
+        project_id: project_id,
+      },
+    });
 
-    if (existingAccess) {
-      existingAccess.permission_level = permission_level;
-      existingAccess.updated_at = new Date();
-      projectAccessStore.set(accessKey, existingAccess);
+    if (!projectAccess) {
+      const ApiError = new APIError(
+        "Project access not found",
+        null,
+        NOT_FOUND
+      );
+      return ErrorHandler(ApiError, req, res, next);
     }
+
+    projectAccess.permission_level = permission_level;
+    projectAccess.updated_at = new Date();
+    await projectAccess.save();
 
     return res.status(OK).json({
       success: true,
       message: "Project access updated successfully",
       data: {
-        user_id: user_id,
-        project_id: project_id,
-        permission_level: permission_level,
-        permission_name: getPermissionName(permission_level),
+        id: projectAccess.id,
+        user_id: projectAccess.user_id,
+        project_id: projectAccess.project_id,
+        permission_level: projectAccess.permission_level,
+        permission_name: getPermissionName(projectAccess.permission_level),
       },
       code: OK,
     });
@@ -396,8 +422,12 @@ exports.getProjectUsers = async (req, res, next) => {
 
     // Check if user has access to the project
     if (project.owner !== requestingUser) {
-      const accessKey = `${projectId}-${requestingUser}`;
-      const userAccess = projectAccessStore.get(accessKey);
+      const userAccess = await ProjectAccess.findOne({
+        where: {
+          user_id: requestingUser,
+          project_id: projectId,
+        },
+      });
       if (!userAccess) {
         const ApiError = new APIError(
           "You don't have permission to view this project",
@@ -408,26 +438,55 @@ exports.getProjectUsers = async (req, res, next) => {
       }
     }
 
-    // Get all users with access to this project
-    const projectUsers = [];
-    for (const [key, access] of projectAccessStore.entries()) {
-      if (key.startsWith(`${projectId}-`)) {
-        const user = await User.findByPk(access.user_id);
-        if (user) {
-          projectUsers.push({
-            id: access.id || crypto.randomUUID(),
-            user_id: access.user_id,
-            project_id: access.project_id,
-            permission_level: access.permission_level,
-            granted_by: access.granted_by,
-            granted_at: access.granted_at,
-            user: {
-              id: user.id,
-              name: user.name,
-              email: user.email,
-            },
-          });
-        }
+    // Get project owner
+    const owner = await User.findByPk(project.owner, {
+      attributes: ["id", "name", "email"],
+    });
+
+    // Get all users with access to this project from database
+    const projectAccesses = await ProjectAccess.findAll({
+      where: { project_id: projectId },
+      include: [
+        {
+          model: User,
+          as: "user",
+          attributes: ["id", "name", "email"],
+        },
+      ],
+      order: [["created_at", "DESC"]],
+    });
+
+    const projectUsers = projectAccesses.map((access) => ({
+      id: access.id,
+      user_id: access.user_id,
+      project_id: access.project_id,
+      permission_level: access.permission_level,
+      granted_by: access.granted_by,
+      granted_at: access.created_at,
+      user: {
+        id: access.user.id,
+        name: access.user.name,
+        email: access.user.email,
+      },
+    }));
+
+    // Add owner to the list if not already included
+    if (owner) {
+      const ownerExists = projectUsers.some((pu) => pu.user_id === owner.id);
+      if (!ownerExists) {
+        projectUsers.unshift({
+          id: `owner-${owner.id}`,
+          user_id: owner.id,
+          project_id: projectId,
+          permission_level: 7, // OWNER level
+          granted_by: owner.id,
+          granted_at: project.created_at,
+          user: {
+            id: owner.id,
+            name: owner.name,
+            email: owner.email,
+          },
+        });
       }
     }
 
@@ -477,14 +536,18 @@ exports.getMyProjectAccess = async (req, res, next) => {
       grantedAt = project.created_at; // Owner access granted when project was created
       console.log("User is owner:", { accessLevel, permissionName });
     } else {
-      // Check for granted access
-      const accessKey = `${projectId}-${userId}`;
-      const access = projectAccessStore.get(accessKey);
-      console.log("Checking access store:", { accessKey, access });
+      // Check for granted access in database
+      const access = await ProjectAccess.findOne({
+        where: {
+          user_id: userId,
+          project_id: projectId,
+        },
+      });
+      console.log("Checking database for access:", { userId, projectId, access });
       if (access) {
         accessLevel = access.permission_level;
         permissionName = getPermissionName(accessLevel);
-        grantedAt = access.granted_at;
+        grantedAt = access.created_at;
         console.log("Found access:", { accessLevel, permissionName });
       } else {
         console.log("No access found for user");
@@ -521,14 +584,10 @@ exports.joinProjectViaLink = async (req, res, next) => {
     const { accessCode } = req.params;
     const userId = req.user.id;
 
-    // Find the access link by access code
-    let targetLink = null;
-    for (const [linkId, link] of accessLinksStore.entries()) {
-      if (link.access_code === accessCode) {
-        targetLink = { ...link, id: linkId };
-        break;
-      }
-    }
+    // Find the access link by access code in database
+    const targetLink = await AccessLink.findOne({
+      where: { access_code: accessCode },
+    });
 
     if (!targetLink) {
       const ApiError = new APIError(
@@ -567,31 +626,35 @@ exports.joinProjectViaLink = async (req, res, next) => {
     }
 
     // Check if user already has access to this project
-    const accessKey = `${targetLink.project_id}-${userId}`;
-    const existingAccess = projectAccessStore.get(accessKey);
+    const existingAccess = await ProjectAccess.findOne({
+      where: {
+        user_id: userId,
+        project_id: targetLink.project_id,
+      },
+    });
 
     if (existingAccess) {
       // Update existing access with new permission level if it's higher
       if (targetLink.permission_level > existingAccess.permission_level) {
         existingAccess.permission_level = targetLink.permission_level;
+        existingAccess.granted_by = targetLink.created_by;
         existingAccess.updated_at = new Date();
-        projectAccessStore.set(accessKey, existingAccess);
+        await existingAccess.save();
       }
     } else {
       // Grant new access
-      projectAccessStore.set(accessKey, {
-        id: crypto.randomUUID(),
+      await ProjectAccess.create({
         user_id: userId,
         project_id: targetLink.project_id,
         permission_level: targetLink.permission_level,
         granted_by: targetLink.created_by,
-        granted_at: new Date(),
       });
     }
 
     // Deactivate the link after use (optional - you can remove this if you want links to be reusable)
     targetLink.is_active = false;
-    accessLinksStore.set(targetLink.id, targetLink);
+    targetLink.updated_at = new Date();
+    await targetLink.save();
 
     return res.status(OK).json({
       success: true,

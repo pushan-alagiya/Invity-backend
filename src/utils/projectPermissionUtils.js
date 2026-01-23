@@ -1,6 +1,6 @@
 "use strict";
 
-const { User, Role, Project } = require("../models");
+const { User, Role, Project, ProjectAccess } = require("../models");
 
 /**
  * Project-specific permission utility functions
@@ -17,17 +17,16 @@ class ProjectPermissionUtils {
     ADD_MEMBER: 4, // Can add/remove team members
     DELETE: 5, // Can delete project
     MANAGE_ROLES: 6, // Can manage roles and permissions
-    OWNER: 10, // Full owner access
+    OWNER: 7, // Full owner access
   };
 
   /**
-   * Check if a user has access to a specific project
+   * Get user's permission level for a project
    * @param {number} userId - The user ID
    * @param {number} projectId - The project ID
-   * @param {string} action - The action to check (read, write, edit, delete, manage)
-   * @returns {Promise<boolean>} - True if user has access
+   * @returns {Promise<number>} - Permission level (0 = no access, 1-7 = access levels, 7 = owner)
    */
-  static async hasProjectAccess(userId, projectId, action = "read") {
+  static async getUserProjectPermissionLevel(userId, projectId) {
     try {
       // First check if user owns the project
       const project = await Project.findOne({
@@ -35,7 +34,7 @@ class ProjectPermissionUtils {
       });
 
       if (project) {
-        return true; // Project owner has all permissions
+        return this.PERMISSION_LEVELS.OWNER; // Project owner has full access
       }
 
       // Get user's roles
@@ -49,25 +48,73 @@ class ProjectPermissionUtils {
       });
 
       if (!user || !user.roles) {
-        return false;
+        return 0;
       }
 
       // Check if user has ADMIN role (admin can access all projects)
       const isAdmin = user.roles.some((role) => role.role_name === "ADMIN");
       if (isAdmin) {
-        return true;
+        return this.PERMISSION_LEVELS.OWNER; // Admin has owner-level access
       }
 
-      // For now, with simplified permissions, check if user has USER role
-      // This will be enhanced when we implement the project_access table
-      const hasProjectAccess = user.roles.some(
-        (role) =>
-          role.role_name === "USER" ||
-          role.role_name === "MODERATOR" ||
-          role.role_name === "EDITOR"
-      );
+      // Check database for explicit project access
+      const projectAccess = await ProjectAccess.findOne({
+        where: {
+          user_id: userId,
+          project_id: projectId,
+        },
+      });
 
-      return hasProjectAccess;
+      if (projectAccess) {
+        return projectAccess.permission_level;
+      }
+
+      return 0; // No access
+    } catch (error) {
+      console.error("Error getting user project permission level:", error);
+      return 0;
+    }
+  }
+
+  /**
+   * Check if a user has access to a specific project
+   * @param {number} userId - The user ID
+   * @param {number} projectId - The project ID
+   * @param {string} action - The action to check (read, write, edit, delete, manage)
+   * @param {number} minLevel - Minimum permission level required (default based on action)
+   * @returns {Promise<boolean>} - True if user has access
+   */
+  static async hasProjectAccess(userId, projectId, action = "read", minLevel = null) {
+    try {
+      // Determine minimum permission level based on action
+      if (minLevel === null) {
+        switch (action.toLowerCase()) {
+          case "read":
+            minLevel = this.PERMISSION_LEVELS.READ;
+            break;
+          case "write":
+            minLevel = this.PERMISSION_LEVELS.WRITE;
+            break;
+          case "edit":
+            minLevel = this.PERMISSION_LEVELS.EDIT;
+            break;
+          case "add_member":
+            minLevel = this.PERMISSION_LEVELS.ADD_MEMBER;
+            break;
+          case "delete":
+            minLevel = this.PERMISSION_LEVELS.DELETE;
+            break;
+          case "manage":
+          case "manage_roles":
+            minLevel = this.PERMISSION_LEVELS.MANAGE_ROLES;
+            break;
+          default:
+            minLevel = this.PERMISSION_LEVELS.READ;
+        }
+      }
+
+      const userLevel = await this.getUserProjectPermissionLevel(userId, projectId);
+      return userLevel >= minLevel;
     } catch (error) {
       console.error("Error checking project access:", error);
       return false;
@@ -199,26 +246,20 @@ class ProjectPermissionUtils {
         raw: true,
       });
 
-      // For now, with simplified permissions, assume USER role has access to all projects
-      // This will be enhanced when we implement the project_access table
-      const hasProjectAccess = user.roles.some(
-        (role) =>
-          role.role_name === "USER" ||
-          role.role_name === "MODERATOR" ||
-          role.role_name === "EDITOR"
-      );
+      // Get projects user has been granted access to via project_access table
+      const grantedAccess = await ProjectAccess.findAll({
+        where: { user_id: userId },
+        attributes: ["project_id"],
+        raw: true,
+      });
 
-      if (hasProjectAccess) {
-        // User can read all projects
-        const allProjects = await Project.findAll({
-          attributes: ["id"],
-          raw: true,
-        });
-        return allProjects.map((p) => p.id);
-      } else {
-        // User can only see their own projects
-        return ownedProjects.map((p) => p.id);
-      }
+      // Combine owned projects and granted access projects
+      const projectIds = new Set([
+        ...ownedProjects.map((p) => p.id),
+        ...grantedAccess.map((a) => a.project_id),
+      ]);
+
+      return Array.from(projectIds);
     } catch (error) {
       console.error("Error getting user accessible projects:", error);
       return [];
